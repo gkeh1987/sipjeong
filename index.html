@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>십정동 우리동네 부동산</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f3f5f8;
+  color: #202b3c;
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 480px;
+  margin: auto;
+  padding: 22px 18px 40px;
+}
+header {
+  background: #173b63;
+  color: white;
+  padding: 28px 22px;
+  border-radius: 18px;
+}
+header small { color: #c8d8e9; }
+h1 { font-size: 25px; margin: 12px 0 8px; }
+header p { font-size: 14px; line-height: 1.6; }
+h2 { font-size: 18px; margin: 28px 0 12px; }
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 12px #182b4210;
+}
+button {
+  border: 1px solid #d9e0e8;
+  background: white;
+  color: #26384c;
+  border-radius: 10px;
+  padding: 12px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button.active {
+  background: #173b63;
+  color: white;
+  border-color: #173b63;
+}
+.choices { display: grid; gap: 8px; }
+.choices.apartments { grid-template-columns: 1fr; }
+.choices.tabs { grid-template-columns: 1fr 1fr; }
+.info { color: #687789; font-size: 13px; line-height: 1.7; }
+.price-area {
+  background: #f5f8fb;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  line-height: 1.8;
+}
+.contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.contact a {
+  text-decoration: none;
+  text-align: center;
+  padding: 14px 8px;
+  border-radius: 10px;
+  background: #173b63;
+  color: white;
+  font-size: 14px;
+}
+footer {
+  text-align: center;
+  color: #8793a1;
+  font-size: 12px;
+  margin-top: 25px;
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <small>INCHEON · BUPYEONG · SIPJEONG</small>
+  <h1>십정동 우리동네 부동산</h1>
+  <p>우리 동네 아파트 실거래가와<br>부동산 상담을 한곳에서 확인하세요.</p>
+</header>
+
+<h2>중개사무소 안내</h2>
+<section class="card">
+  <strong>대표 공인중개사</strong>
+  <p class="info">사무소명과 대표자 정보 입력 예정</p>
+  <p class="info">주소 및 전화번호 입력 예정</p>
+</section>
+
+<h2>관심 아파트</h2>
+<div class="choices apartments">
+  <button class="active" onclick="selectApt(this,'힐스테이트 부평')">힐스테이트 부평</button>
+  <button onclick="selectApt(this,'더샵 부평센트럴시티')">더샵 부평센트럴시티</button>
+  <button onclick="selectApt(this,'서희스타힐스 부평센트럴')">서희스타힐스 부평센트럴</button>
+</div>
+
+<h2>실거래가 조회</h2>
+<div class="card">
+  <strong id="aptName">힐스테이트 부평</strong>
+  <div class="choices tabs" style="margin-top:15px">
+    <button class="active" onclick="selectType(this,'매매')">매매</button>
+    <button onclick="selectType(this,'전세')">전세</button>
+  </div>
+  <div class="price-area" style="margin-top:15px">
+    <strong id="typeName">매매</strong><br>
+    <span class="info">국토교통부 실거래가 API 연결 준비 중입니다.</span>
+  </div>
+  <p class="info">API 연결 후 거래일, 전용면적, 층수, 거래금액을 표시합니다.</p>
+</div>
+
+<h2>상담 문의</h2>
+<section class="card">
+  <div class="contact">
+    <a href="tel:">전화 상담</a>
+    <a href="sms:">문자 상담</a>
+  </div>
+  <p class="info">실제 전화번호와 카카오톡 상담 링크는 추후 설정합니다.</p>
+</section>
+
+<footer>
+  십정동 우리동네 부동산 · 모바일 안내 페이지
+</footer>
+</main>
+
+<script>
+function selectApt(button, name) {
+  document.querySelectorAll('.apartments button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('aptName').textContent = name;
+}
+function selectType(button, type) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('typeName').textContent = type;
+}
+</script>
+</body>
+</html>
