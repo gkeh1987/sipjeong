@@ -1,0 +1,110 @@
+
+name: Update Apartment Transactions
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Fetch MOLIT data
+        env:
+          SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
+        run: |
+          python <<'PY'
+          import os
+          import json
+          import requests
+          import xml.etree.ElementTree as ET
+          from datetime import date
+
+          KEY = os.environ["SERVICE_KEY"]
+          REGION = "28237"
+
+          APIS = {
+              "trade": "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTrade",
+              "rent": "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent"
+          }
+
+          today = date.today()
+          results = {"trade": [], "rent": []}
+
+          for i in range(6):
+              year = today.year
+              month = today.month - i
+
+              while month <= 0:
+                  month += 12
+                  year -= 1
+
+              deal_ymd = f"{year}{month:02d}"
+
+              for kind, url in APIS.items():
+                  params = {
+                      "serviceKey": KEY,
+                      "LAWD_CD": REGION,
+                      "DEAL_YMD": deal_ymd,
+                      "pageNo": 1,
+                      "numOfRows": 1000
+                  }
+
+                  response = requests.get(
+                      url, params=params, timeout=60
+                  )
+                  response.raise_for_status()
+
+                  root = ET.fromstring(response.content)
+
+                  header = root.find(".//header/resultCode")
+                  if header is not None and header.text != "00":
+                      message = root.findtext(
+                          ".//header/resultMsg", "Unknown API error"
+                      )
+                      raise Exception(message)
+
+                  for item in root.findall(".//item"):
+                      row = {
+                          child.tag: child.text
+                          for child in item
+                      }
+                      results[kind].append(row)
+
+                  print(kind, deal_ymd, len(results[kind]))
+
+          os.makedirs("data", exist_ok=True)
+
+          with open(
+              "data/transactions.json", "w", encoding="utf-8"
+          ) as f:
+              json.dump(results, f, ensure_ascii=False, indent=2)
+
+          print("Data saved successfully")
+          PY
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/transactions.json
+          git diff --cached --quiet || (
+            git commit -m "Update apartment transactions" &&
+            git push
+          )
