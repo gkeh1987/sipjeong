@@ -66,28 +66,36 @@ jobs:
                       "numOfRows": 1000
                   }
 
-                  response = requests.get(
-                      url, params=params, timeout=60
-                  )
-                  response.raise_for_status()
+            response = requests.get(
+                url, params=params, timeout=60
+            )
 
-                  root = ET.fromstring(response.content)
+            if response.status_code != 200:
+                print("HTTP STATUS:", response.status_code)
+                print("API ERROR:", response.text[:2000])
+                raise Exception("국토교통부 API 요청 실패")
 
-                  header = root.find(".//header/resultCode")
-                  if header is not None and header.text != "00":
+            response.raise_for_status()
+
+            root = ET.fromstring(response.content)
+
+                 
+
+            header = root.find(".//header/resultCode")
+            if header is not None and header.text != "00":
                       message = root.findtext(
                           ".//header/resultMsg", "Unknown API error"
                       )
                       raise Exception(message)
 
-                  for item in root.findall(".//item"):
+           for item in root.findall(".//item"):
                       row = {
                           child.tag: child.text
                           for child in item
                       }
                       results[kind].append(row)
 
-                  print(kind, deal_ymd, len(results[kind]))
+           print(kind, deal_ymd, len(results[kind]))
 
           os.makedirs("data", exist_ok=True)
 
